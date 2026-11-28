@@ -1843,7 +1843,7 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
   ];
   // score where each level starts (×10 scale); after the list, a new level every 16,000
   // music for each world, in WORLDS order
-  const WORLD_MUSIC = ['lofi', 'drift', 'chill', 'lofi', 'lofi', 'chill', 'lofi', 'lofi', 'drift', 'drift', 'lofi', 'chill', 'drift', 'drift', 'chill', 'chill'];
+  const WORLD_MUSIC = ['lofi', 'drift', 'chill', 'lofi', 'lofi', 'chill', 'stratos', 'lofi', 'drift', 'stratos', 'lofi', 'stratos', 'drift', 'drift', 'chill', 'stratos'];
   const LEVELS = [0, 5000, 11000, 18000, 26000, 35000, 45000, 56000, 68000, 81000, 95000, 110000];
   const levelOf = sc => { let l = 0; while (l + 1 < LEVELS.length && sc >= LEVELS[l + 1]) l++; if (sc >= LEVELS[LEVELS.length - 1]) l += Math.floor((sc - LEVELS[LEVELS.length - 1]) / 16000); return l; };
   let pf = 0, shownLevel = -1, shownWorld = -1;
@@ -1960,7 +1960,25 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
     // three synthesised loops; the board's world picks one (menu: Lo-fi Blocks)
     let bus = null, timer = null, nextT = 0, step = 0, noiseBuf = null, verbIR = null, cur = 'lofi';
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-    const SPEC = { lofi: { bpm: 78, swing: 0.18, echo: 3 }, drift: { bpm: 96, swing: 0, echo: 3 }, chill: { bpm: 88, swing: 0.12, echo: 3 } };
+    const SPEC = { lofi: { bpm: 78, swing: 0.18, echo: 3 }, drift: { bpm: 96, swing: 0, echo: 3 }, chill: { bpm: 88, swing: 0.12, echo: 3 },
+      // a recorded track (a loop of a composition for Blockspace), played from a file
+      stratos: { file: './audio/stratos.mp3', vol: 0.24 } };
+    let fileSrc = null, gen = 0; const fileBuf = {}, fileLoad = {}, fileBad = {};
+    function loadFile(a, url) {
+      if (fileBuf[url]) return Promise.resolve(fileBuf[url]);
+      return fileLoad[url] || (fileLoad[url] = fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(ab => new Promise((ok, no) => a.decodeAudioData(ab, ok, no))).then(b => (fileBuf[url] = b)));
+    }
+    function startFile(a) {
+      const id = cur, g = ++gen;
+      loadFile(a, SPEC[id].file).then(buf => {
+        if (g !== gen || musicOff || document.hidden || timer || fileSrc) return;
+        const out = a.createGain(); out.gain.value = 0.0001; out.connect(limiter || a.destination);
+        out.gain.setTargetAtTime(SPEC[id].vol, a.currentTime, 0.8);
+        const s = a.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(out); s.start();
+        fileSrc = { s, out, a };
+      }).catch(() => { fileBad[id] = true; if (cur === id && g === gen) { cur = 'lofi'; if (!timer && !fileSrc) music.start(); } });
+    }
     let D = 60 / 78 / 4;
     const pick = a => a[Math.floor(Math.random() * a.length)];
     function makeBus(a) {
@@ -2060,8 +2078,9 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
     }
     return {
       start() {
-        if (timer || musicOff || document.hidden) return;
+        if (timer || fileSrc || musicOff || document.hidden) return;
         const a = ensureAudio(); if (!a || a.state !== 'running') return;
+        if (SPEC[cur].file) { startFile(a); return; }
         D = 60 / SPEC[cur].bpm / 4; const SWING = SPEC[cur].swing;
         bus = makeBus(a); step = 0; nextT = a.currentTime + 0.1;
         timer = setInterval(() => {
@@ -2072,16 +2091,23 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
         }, 50);
       },
       setTrack(id) {
-        if (!SPEC[id] || id === cur) return;
+        if (!SPEC[id] || id === cur || fileBad[id]) return;
         cur = id;
-        if (timer) { this.stop(); setTimeout(() => this.start(), 350); }
+        if (timer || fileSrc) { this.stop(); setTimeout(() => this.start(), 350); }
       },
       stop() {
+        gen++;
+        if (fileSrc) {
+          const f = fileSrc; fileSrc = null;
+          try { f.out.gain.setTargetAtTime(0.0001, f.a.currentTime, 0.12); setTimeout(() => { try { f.s.stop(); f.out.disconnect(); } catch (e) {} }, 1200); } catch (e) {}
+        }
         if (!timer) return;
         clearInterval(timer); timer = null;
         const b = bus; bus = null;
         try { b.out.gain.setTargetAtTime(0.0001, b.a.currentTime, 0.12); setTimeout(() => { try { b.out.disconnect(); } catch (e) {} }, 1200); } catch (e) {}
-      }
+      },
+      // load the recorded track quietly in the background, so the switch has no gap
+      preload() { const a = ensureAudio(); if (a) Object.values(SPEC).forEach(o => { if (o.file) loadFile(a, o.file).catch(() => {}); }); }
     };
   })();
   function applyMusic() {
@@ -2096,7 +2122,7 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
   }));
   applyMusic();
   // browsers allow sound only after a tap: start the music on the first one
-  const unlockMusic = () => { const a = ensureAudio(); if (a && a.state !== 'running') a.resume().then(() => music.start()).catch(() => {}); else music.start(); };
+  const unlockMusic = () => { const a = ensureAudio(); if (a && a.state !== 'running') a.resume().then(() => music.start()).catch(() => {}); else music.start(); if (!unlockMusic.p) { unlockMusic.p = 1; setTimeout(() => { try { music.preload(); } catch (e) {} }, 6000); } };
   addEventListener('pointerdown', unlockMusic, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) music.stop(); else if (actx && actx.state === 'running') music.start(); });
 
