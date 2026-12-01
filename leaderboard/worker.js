@@ -7,7 +7,7 @@ const ALLOWED_ORIGINS = ['https://blockspace.stratoshivibes.com', 'https://bullr
 // Bull Run boards. 'endless' = metres driven (higher is better). 't:t1'..'t:t9' = race time in ms (lower is better).
 // Times are stored as negative numbers so the same "highest first" ranking works for both.
 // The minimum times are the track length driven at nitro speed the whole way, so anything faster is impossible.
-const BULLRUN_TRACK_LEN = { t1: 2600, t2: 3200, t3: 3800, t4: 3200, t5: 3800, t6: 4400, t7: 3800, t8: 4400, t9: 5000, t10: 3400, t11: 3700 };
+const BULLRUN_TRACK_LEN = { t1: 2600, t2: 3200, t3: 3800, t4: 3200, t5: 3800, t6: 4400, t7: 3800, t8: 4400, t9: 5000, t10: 3400, t11: 7100 };
 const BULLRUN_NITRO_MS = 93.8;          // metres per second at full nitro
 const BULLRUN_NITRO2_MS = 86.8;         // the same since November 2026 (66.7 m/s x 1.3)
 const BULLRUN_MAX_ENDLESS = 500000;     // 500 km in one endless run is treated as tampering
