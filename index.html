@@ -528,6 +528,8 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
   .bar i{transition:none}
 }
 /* Christmas season (the class is set only between 1 Dec and 6 Jan) */
+/* the Genesis / Supporter tile tint would wash out the Christmas colours: keep their glow, drop the colour filter */
+html.xmas body.genesis .blk:not(.hl),html.xmas body.gold .blk:not(.hl),html.xmas body.genesis .cell.ghost,html.xmas body.gold .cell.ghost{filter:none}
 #xsnow{display:none}
 html.xmas #xsnow{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 html.xmas body{background:radial-gradient(120% 60% at 50% 0%, #17396f 0%, transparent 62%),radial-gradient(110% 38% at 50% 104%, #9fc4e8 0%, #2b4f7e 34%, transparent 72%),#06102a;background-attachment:fixed}
@@ -715,7 +717,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   // Pictures completed during the event stay in the Gallery for good.
   const CHAPTERS = [
     { id: 'halloween', el: 'Halloween 2026', en: 'Halloween 2026', until: '2026-11-04T00:00:00+02:00', untilEl: 'έως 3/11', untilEn: 'until Nov 3' },
-    { id: 'xmas', el: 'Χριστούγεννα 2026', en: 'Christmas 2026', until: '2027-01-07T00:00:00+02:00', untilEl: 'έως 6/1', untilEn: 'until Jan 6' },
+    { id: 'xmas', el: 'Γιορτές 2026', en: 'Christmas 2026', until: '2027-01-07T00:00:00+02:00', untilEl: 'έως 6/1', untilEn: 'until Jan 6' },
     { id: 'degens', el: 'Οι Degens', en: 'The Degens' },
     { id: 'moods', el: 'Οι Διαθέσεις της Αγοράς', en: 'Market Moods' },
     { id: 'history', el: 'Η Ιστορία του Bitcoin', en: 'Bitcoin History' },
