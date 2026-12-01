@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the game on the device after the first online launch.
 // Pages load network-first (players get updates when online), everything falls back to the cache offline.
-const CACHE = 'sv-blocks-v75';
+const CACHE = 'sv-blocks-v76';
 const CORE = [
   './',
   './index.html',
@@ -33,14 +33,20 @@ const CORE = [
   './tiles/sp-bomb.webp',
   './tiles/sp-lightning.webp',
   './tiles/wallet.webp',
-  './tiles/xmas/gift.webp',
-  './tiles/xmas/tree.webp',
-  './tiles/xmas/bauble.webp',
+  './tiles/xmas/btc.webp',
+  './tiles/xmas/eth.webp',
+  './tiles/xmas/sol.webp',
+  './tiles/xmas/diamond.webp',
+  './tiles/xmas/degen.webp',
+  './tiles/xmas/rocket.webp',
+  './tiles/xmas/chart.webp',
+  './tiles/xmas/wallet.webp',
+  './tiles/xmas/king.webp',
+  './tiles/xmas/planet.webp',
   './tiles/xmas/star.webp',
-  './tiles/xmas/flake.webp',
-  './tiles/xmas/bell.webp',
-  './tiles/xmas/cane.webp',
-  './tiles/xmas/snowman.webp',
+  './tiles/xmas/bolt.webp',
+  './tiles/xmas/crystal.webp',
+  './tiles/xmas/fire.webp',
   './art/level-01.webp',
   './art/level-02.webp',
   './art/level-03.webp',

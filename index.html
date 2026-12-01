@@ -1342,8 +1342,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   const XMAS = Date.now() >= Date.parse('2026-12-01T00:00:00+02:00') && Date.now() < Date.parse('2027-01-07T00:00:00+02:00');
   if (XMAS) {
     document.documentElement.classList.add('xmas');
-    const X = [['gift', '#ff4a55'], ['tree', '#3aa8ff'], ['bauble', '#2bd98a'], ['star', '#c074ff'], ['flake', '#7fe0ff'], ['bell', '#ffc93c'], ['cane', '#2bd9a0'], ['snowman', '#6f8cff']];
-    KINDS.forEach((k, i) => { const [n, c] = X[i % X.length]; k[0] = 'xmas/' + n; k[1] = c; });
+    KINDS.forEach(k => { k[0] = 'xmas/' + k[0]; });   // same crypto tiles and glow colours, with snow and a Santa hat
   }
 
   /* ---------- tile styles ---------- */
