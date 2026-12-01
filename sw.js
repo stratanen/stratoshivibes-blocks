@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the game on the device after the first online launch.
 // Pages load network-first (players get updates when online), everything falls back to the cache offline.
-const CACHE = 'sv-blocks-v74';
+const CACHE = 'sv-blocks-v75';
 const CORE = [
   './',
   './index.html',
@@ -33,6 +33,14 @@ const CORE = [
   './tiles/sp-bomb.webp',
   './tiles/sp-lightning.webp',
   './tiles/wallet.webp',
+  './tiles/xmas/gift.webp',
+  './tiles/xmas/tree.webp',
+  './tiles/xmas/bauble.webp',
+  './tiles/xmas/star.webp',
+  './tiles/xmas/flake.webp',
+  './tiles/xmas/bell.webp',
+  './tiles/xmas/cane.webp',
+  './tiles/xmas/snowman.webp',
   './art/level-01.webp',
   './art/level-02.webp',
   './art/level-03.webp',
@@ -62,6 +70,7 @@ const CORE = [
   './art/level-27.webp',
   './art/level-28.webp',
   './art/level-29.webp',
+  './art/level-30.webp',
   './wallet.bundle.js',
   './art/chars/bear.webp',
   './art/chars/bull.webp',

@@ -527,11 +527,18 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
   .score.bump,.cell.pop,.toast.show,#dlive,#done h2,#done p,#done .btn{animation-duration:.01s;animation-delay:0s}
   .bar i{transition:none}
 }
+/* Christmas season (the class is set only between 1 Dec and 6 Jan) */
+#xsnow{display:none}
+html.xmas #xsnow{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.xmas body{background:radial-gradient(120% 60% at 50% 0%, #17396f 0%, transparent 62%),radial-gradient(110% 38% at 50% 104%, #9fc4e8 0%, #2b4f7e 34%, transparent 72%),#06102a;background-attachment:fixed}
+html.xmas .board{position:relative}
+html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:14px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='14'%3E%3Cpath d='M0 5Q10 0 20 5T40 5 60 4 80 5V7C74 7 74 13 69 13S64 7 56 7 48 10 43 10 38 7 28 7 22 12 17 12 12 7 0 7Z' fill='%23f4faff'/%3E%3C/svg%3E") repeat-x left top/80px 14px}
 </style>
 </head>
 <body>
 <div id="wglow" aria-hidden="true"></div>
 <canvas id="wbg" aria-hidden="true"></canvas>
+<canvas id="xsnow" aria-hidden="true"></canvas>
 <section class="home" id="home">
   <button class="help musbtn homemus" type="button" data-i18n-aria="musicAria"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg></button>
   <button class="help sndbtn homesnd" type="button" data-i18n-aria="soundAria"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></svg></button>
@@ -708,6 +715,7 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
   // Pictures completed during the event stay in the Gallery for good.
   const CHAPTERS = [
     { id: 'halloween', el: 'Halloween 2026', en: 'Halloween 2026', until: '2026-11-04T00:00:00+02:00', untilEl: 'έως 3/11', untilEn: 'until Nov 3' },
+    { id: 'xmas', el: 'Χριστούγεννα 2026', en: 'Christmas 2026', until: '2027-01-07T00:00:00+02:00', untilEl: 'έως 6/1', untilEn: 'until Jan 6' },
     { id: 'degens', el: 'Οι Degens', en: 'The Degens' },
     { id: 'moods', el: 'Οι Διαθέσεις της Αγοράς', en: 'Market Moods' },
     { id: 'history', el: 'Η Ιστορία του Bitcoin', en: 'Bitcoin History' },
@@ -748,7 +756,8 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
     { id: 'treasure', ch: 'legends', src: 'art/level-09.webp', n: 6, chars: [], el: 'Ο θησαυρός του Bitcoin', en: 'The Bitcoin Treasure' },
     { id: 'dragon', ch: 'legends', src: 'art/level-10.webp', n: 8, chars: [], el: 'Ο δράκος του θησαυρού', en: 'The Treasure Dragon' },
     { id: 'pumpkins', ch: 'halloween', src: 'art/level-11.webp', n: 6, chars: [], el: 'Κολοκύθες του Bitcoin', en: 'Bitcoin Pumpkins' },
-    { id: 'bbhalloween', ch: 'halloween', src: 'art/level-12.webp', n: 6, chars: ['bull', 'bear'], el: 'Ταύρος & Αρκούδα: Halloween', en: 'Bull & Bear: Halloween' }
+    { id: 'bbhalloween', ch: 'halloween', src: 'art/level-12.webp', n: 6, chars: ['bull', 'bear'], el: 'Ταύρος & Αρκούδα: Halloween', en: 'Bull & Bear: Halloween' },
+    { id: 'bbxmas', ch: 'xmas', src: 'art/level-30.webp', n: 6, chars: ['bull', 'bear'], from: '2026-12-01', el: 'Ταύρος & Αρκούδα: Χριστούγεννα', en: 'Bull & Bear: Christmas' }
   ];
   const OLD_ORDER = ['bullbear', 'satoshi', 'maxi', 'aether', 'degen']; // play order before chapters, used once to carry over saved progress
   // Tile artwork (tiles/<name>.webp) and the glow colour of each tile.
@@ -1327,6 +1336,14 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
     return b;
   }
 
+  /* ---------- Christmas season: 1 Dec 2026 to the end of 6 Jan 2027, Athens time. It switches itself off afterwards. ---------- */
+  const XMAS = Date.now() >= Date.parse('2026-12-01T00:00:00+02:00') && Date.now() < Date.parse('2027-01-07T00:00:00+02:00');
+  if (XMAS) {
+    document.documentElement.classList.add('xmas');
+    const X = [['gift', '#ff4a55'], ['tree', '#3aa8ff'], ['bauble', '#2bd98a'], ['star', '#c074ff'], ['flake', '#7fe0ff'], ['bell', '#ffc93c'], ['cane', '#2bd9a0'], ['snowman', '#6f8cff']];
+    KINDS.forEach((k, i) => { const [n, c] = X[i % X.length]; k[0] = 'xmas/' + n; k[1] = c; });
+  }
+
   /* ---------- tile styles ---------- */
   (() => {
     const st = document.createElement('style');
@@ -1812,6 +1829,40 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
     ambRaf = requestAnimationFrame(ambFrame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ambGo(); });
+  /* ---------- Christmas: falling snow and a string of lights, on every screen ---------- */
+  if (XMAS) {
+    const cv = $('xsnow'), c = cv.getContext('2d');
+    const flakes = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), z: ar(.25, 1), ph: ar(0, 6.28) }));
+    let W = 0, H = 0, last = 0, T = 0;
+    const draw = now => {
+      if (!reduceMotion) requestAnimationFrame(draw);
+      const gap = lite ? 66 : 0;            // light effects: fewer flakes, about 15 frames a second
+      if (document.hidden || now - last < gap) return;
+      const dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
+      if (W !== innerWidth || H !== innerHeight) { W = innerWidth; H = innerHeight; const d = Math.min(window.devicePixelRatio || 1, 1.5); cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); }
+      c.clearRect(0, 0, W, H); c.fillStyle = '#fff';
+      const n = lite ? 30 : flakes.length;
+      for (let i = 0; i < n; i++) {
+        const p = flakes[i];
+        p.y += dt * (.025 + .06 * p.z); p.x += dt * .018 * Math.sin(T * .8 + p.ph);
+        if (p.y > 1.02) { p.y = -.02; p.x = Math.random(); }
+        c.globalAlpha = .3 + .55 * p.z; c.beginPath(); c.arc(p.x * W, p.y * H, .8 + 2.6 * p.z, 0, 6.28); c.fill();
+      }
+      const span = W / 4;                    // the lights: a sagging wire with coloured bulbs
+      c.globalAlpha = .8; c.strokeStyle = '#2f6b4a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 2);
+      for (let s = 0; s < 4; s++) c.quadraticCurveTo(s * span + span / 2, 20, (s + 1) * span, 2);
+      c.stroke();
+      for (let i = 0; i < 16; i++) {
+        const u = (i % 4 + .5) / 4, x = (Math.floor(i / 4) + u) * span, y = 2 + 36 * u * (1 - u) + 4;
+        c.fillStyle = ['#ff4a55', '#ffd45a', '#58e08f', '#6fc3ff'][i % 4];
+        c.globalAlpha = lite || reduceMotion ? .9 : .6 + .4 * Math.sin(T * 2.2 + i * 1.7);
+        c.shadowColor = c.fillStyle; c.shadowBlur = lite ? 0 : 9; c.beginPath(); c.ellipse(x, y, 3, 4.5, 0, 0, 6.28); c.fill(); c.shadowBlur = 0;
+      }
+      c.globalAlpha = 1;
+    };
+    requestAnimationFrame(draw);
+    if (reduceMotion) addEventListener('resize', () => requestAnimationFrame(draw));
+  }
   addEventListener('resize', () => { ambW = 0; });
   function fireworks(n) {
     if (reduceMotion) return;
@@ -1841,6 +1892,16 @@ html.lite .cell.tgt,html.lite .board.c2,html.lite .board.c3,html.lite .slot .blk
     { el: 'Σμαράγδι', en: 'Emerald', b1: '#03261c', b2: '#010e0a', bc: '#00d38f', ce: 'rgba(0,211,143,.08)', cr: '34%', br: '28%', glow: '#064433', amb: 'fireflies' },
     { el: 'Βασιλικό', en: 'Royal', b1: '#1d1238', b2: '#0b0618', bc: '#e0b8ff', ce: 'rgba(224,184,255,.08)', cr: '18%', br: '20%', glow: '#33205c', amb: 'royal' }
   ];
+  if (XMAS) {
+    // the worlds keep their order, music and cell shapes, dressed in four winter palettes
+    const P = [
+      { el: 'Νύχτα Χριστουγέννων', en: 'Christmas Night', b1: '#10285a', b2: '#06112e', bc: '#bfe4ff', ce: 'rgba(191,228,255,.08)', glow: '#1c3f7d' },
+      { el: 'Δάσος με έλατα', en: 'Pine Forest', b1: '#0b3a28', b2: '#031a12', bc: '#58e08f', ce: 'rgba(88,224,143,.08)', glow: '#0f5a3a' },
+      { el: 'Γιορτινό κόκκινο', en: 'Holly Red', b1: '#471019', b2: '#1c050a', bc: '#ff6b73', ce: 'rgba(255,107,115,.08)', glow: '#6a1420' },
+      { el: 'Χρυσά λαμπάκια', en: 'Golden Lights', b1: '#332408', b2: '#161003', bc: '#ffd45a', ce: 'rgba(255,212,90,.08)', glow: '#55400c' }
+    ];
+    WORLDS.forEach((W, i) => Object.assign(W, P[i % P.length], { amb: 'none' }));
+  }
   // score where each level starts (×10 scale); after the list, a new level every 16,000
   // music for each world, in WORLDS order
   const WORLD_MUSIC = ['stratos', 'drift', 'chill', 'lofi', 'lofi', 'chill', 'stratos', 'lofi', 'drift', 'stratos', 'lofi', 'stratos', 'drift', 'drift', 'chill', 'stratos'];
