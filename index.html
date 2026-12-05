@@ -428,6 +428,7 @@ body.gold .cell.ghost{filter:sepia(.9) saturate(2.6) hue-rotate(-12deg)}
 .lblist li .s{font:800 14px var(--f);color:#fff}
 .lblist li.me{background:rgba(255,176,46,.14);box-shadow:inset 0 0 0 1px var(--gold)}
 .lbme{width:100%;font-size:13px;color:var(--dim)}
+#lb input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--text);font:600 16px var(--f);margin:6px 0 10px}
 .lbme b{color:var(--gold)}
 .lbempty{color:var(--dim);font-size:14px}
 .blk.sp-bomb{--k:#ff4040;--img:url(tiles/sp-bomb.webp)}
@@ -800,6 +801,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       wSafe: 'Η σύνδεση μοιράζεται μόνο τη δημόσια διεύθυνσή σου. Το wallet σου θα ζητήσει έγκριση μόνο σε δύο περιπτώσεις: μια υπογραφή μηνύματος (όχι συναλλαγή) αν μπεις στην κατάταξη, και μία μεταφορά όταν αγοράζεις κάτι από το Shop. Αν δεις οποιοδήποτε άλλο αίτημα, απόρριψέ το.',
       lb: 'Κατάταξη', lbWeek: 'Αυτή την εβδομάδα', lbAll: 'Όλων των εποχών', lbYou: 'Εσύ',
       lbJoinTxt: 'Μπες στην κατάταξη με το wallet σου. Υπογράφεις μία φορά ένα μήνυμα για να αποδείξεις ότι η διεύθυνση είναι δική σου. Δεν είναι συναλλαγή και δεν κοστίζει τίποτα. Μετά, το σκορ κάθε παρτίδας μπαίνει αυτόματα.',
+      lbNickTxt: 'Διάλεξε ένα παρατσούκλι για να μπεις στην κατάταξη. Δεν χρειάζεται wallet ή λογαριασμός.', lbNickPh: 'Παρατσούκλι (3–14 χαρακτήρες)', lbNickBad: 'Το παρατσούκλι θέλει 3–14 γράμματα ή αριθμούς και όχι ακατάλληλες λέξεις.', lbNickTaken: 'Αυτό το παρατσούκλι το έχει ήδη κάποιος. Δοκίμασε άλλο.',
       lbJoin: 'Μπες στην κατάταξη', lbSigning: 'Υπόγραψε το μήνυμα στο wallet σου…', lbJoined: 'Μπήκες στην κατάταξη',
       lbSignFail: 'Δεν έγινε η σύνδεση. Δοκίμασε ξανά.', lbOtherWallet: 'Άνοιξε διαφορετικό wallet από αυτό που είναι συνδεδεμένο.',
       lbEmpty: 'Κανείς ακόμα. Το πρώτο σκορ μπορεί να είναι το δικό σου.', lbLoading: 'Φόρτωση…', lbErr: 'Η κατάταξη δεν φορτώνει τώρα. Δοκίμασε αργότερα.',
@@ -887,6 +889,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       wSafe: 'Connecting shares only your public address. Your wallet is asked to approve something in two cases only: signing a message (not a transaction) if you join the leaderboard, and one transfer when you buy an extra in the Shop. If you see any other request, reject it.',
       lb: 'Leaderboard', lbWeek: 'This week', lbAll: 'All time', lbYou: 'You',
       lbJoinTxt: 'Join the leaderboard with your wallet. You sign one message to prove the address is yours. It is not a transaction and costs nothing. After that, every game\'s score is added automatically.',
+      lbNickTxt: 'Pick a nickname to join the leaderboard. No wallet or account needed.', lbNickPh: 'Nickname (3–14 characters)', lbNickBad: 'A nickname needs 3–14 letters or numbers, and no inappropriate words.', lbNickTaken: 'Someone already has that nickname. Try another one.',
       lbJoin: 'Join the leaderboard', lbSigning: 'Sign the message in your wallet…', lbJoined: 'You joined the leaderboard',
       lbSignFail: 'Sign-in did not go through. Try again.', lbOtherWallet: 'A different wallet opened than the one connected.',
       lbEmpty: 'Nobody yet. The first score could be yours.', lbLoading: 'Loading…', lbErr: 'The leaderboard is not loading right now. Try again later.',
@@ -2930,7 +2933,8 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   /* ---------- leaderboard (Cloudflare Worker; sign-in = one signed message, never a transaction) ---------- */
   const LB_API = store.get('svb_lb_api') || 'https://lb.stratoshivibes.com';
   let LBS = readJSON('svb_lb') || {};          // { addr, token }
-  const lbSignedIn = () => !!(LBS.token && W.addr && LBS.addr === W.addr);
+  const lbSignedIn = () => !!(LBS.token && (LBS.guest ? PLAY : W.addr && LBS.addr === W.addr));
+  const lbMeAddr = () => (LBS.guest && PLAY ? LBS.addr : W.addr);   // Play edition: a nickname guest id instead of a wallet
   let lbOn = false, lbScope = 'week';
   const lbFetch = (path, opt) => {
     const c = new AbortController(); const to = setTimeout(() => c.abort(), 8000);
@@ -2957,25 +2961,46 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       '<button type="button" role="tab" data-s="all" class="' + (lbScope === 'all' ? 'on' : '') + '">' + t('lbAll') + '</button></div>' +
       '<ol class="lblist" id="lbList"><li class="lbempty" style="display:block;background:none">' + t('lbLoading') + '</li></ol>' +
       '<div class="lbme" id="lbMe"></div>' +
-      (lbSignedIn() || PLAY ? '' : '<p>' + t('lbJoinTxt') + '</p><button class="btn" type="button" id="lbJoin">' + t('lbJoin') + '</button><p class="serr" id="lbErr" hidden></p>') +
+      (lbSignedIn() ? '' : PLAY ? '<p>' + t('lbNickTxt') + '</p><input id="lbNick" type="text" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + t('lbNickPh') + '"><button class="btn" type="button" id="lbJoin">' + t('lbJoin') + '</button><p class="serr" id="lbErr" hidden></p>' : '<p>' + t('lbJoinTxt') + '</p><button class="btn" type="button" id="lbJoin">' + t('lbJoin') + '</button><p class="serr" id="lbErr" hidden></p>') +
       '<p class="fine">' + t('lbFine') + '</p>' +
       '<div class="wbtns">' + (lbSignedIn() ? '<button class="btn2" type="button" id="lbLeave">' + t('lbLeave') + '</button>' : '') +
       '<button class="btn2" type="button" id="lbClose">' + t('close') + '</button></div>';
     lb$().querySelectorAll('.lbtabs button').forEach(b => b.onclick = () => { lbScope = b.dataset.s; openLb(); });
     $('lbClose').onclick = () => { $('lb').hidden = true; };
-    const j = $('lbJoin'); if (j) j.onclick = lbJoin;
+    const j = $('lbJoin'); if (j) j.onclick = PLAY ? lbJoinGuest : lbJoin;
     const lv = $('lbLeave'); if (lv) lv.onclick = () => { LBS = {}; store.set('svb_lb', '{}'); openLb(); };
     try {
-      const r = await lbFetch('/top?scope=' + lbScope + (W.addr ? '&addr=' + W.addr : ''));
+      const r = await lbFetch('/top?scope=' + lbScope + (lbMeAddr() ? '&addr=' + lbMeAddr() : ''));
       const list = $('lbList'); if (!list) return;
       const top = (r.b && r.b.top) || [];
-      list.innerHTML = top.length ? top.map((x, i) => '<li class="' + (x.addr === W.addr ? 'me' : '') + '"><span class="r">' + (i + 1) + '</span><span class="a">' +
-        (x.addr === W.addr ? t('lbYou') + ' · ' : '') + shortAddr(x.addr) + (x.seeker ? ' <i class="sbadge" title="' + t('badgeT') + '">SEEKER</i>' : '') + '</span><span class="s">' + fmt(x.best) + '</span></li>').join('')
+      list.innerHTML = top.length ? top.map((x, i) => '<li class="' + (x.addr === lbMeAddr() ? 'me' : '') + '"><span class="r">' + (i + 1) + '</span><span class="a"' + (x.name ? ' style="font-family:var(--f)"' : '') + '>' +
+        (x.addr === lbMeAddr() ? t('lbYou') + ' · ' : '') + (x.name ? escH(x.name) : shortAddr(x.addr)) + (x.seeker ? ' <i class="sbadge" title="' + t('badgeT') + '">SEEKER</i>' : '') + '</span><span class="s">' + fmt(x.best) + '</span></li>').join('')
         : '<li class="lbempty" style="display:block;background:none">' + t('lbEmpty') + '</li>';
-      if (W.addr) $('lbMe').innerHTML = r.b && r.b.me ? t('lbMe')(r.b.me.rank, fmt(r.b.me.best)) : t('lbNoScore');
+      if (lbMeAddr()) $('lbMe').innerHTML = r.b && r.b.me ? t('lbMe')(r.b.me.rank, fmt(r.b.me.best)) : t('lbNoScore');
     } catch (e) { const list = $('lbList'); if (list) list.innerHTML = '<li class="lbempty" style="display:block;background:none">' + t('lbErr') + '</li>'; }
   }
   const uerr = m => Object.assign(new Error(m), { user: true });
+  async function lbJoinGuest() {
+    const btn = $('lbJoin'), err = $('lbErr'), name = ($('lbNick').value || '').replace(/\s+/g, ' ').trim();
+    err.hidden = true;
+    if (!/^[\p{L}\p{N}_\-. ]{3,14}$/u.test(name) || !/\p{L}/u.test(name)) { err.textContent = t('lbNickBad'); err.hidden = false; return; }
+    btn.disabled = true;
+    try {
+      const r = await lbFetch('/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+      if (r.s === 409) throw uerr(t('lbNickTaken'));
+      if (r.s === 400) throw uerr(t('lbNickBad'));
+      if (!r.b || !r.b.token) throw uerr(t('lbSignFail'));
+      LBS = { addr: r.b.addr, token: r.b.token, guest: true, name: r.b.name }; store.set('svb_lb', JSON.stringify(LBS));
+      toast(t('lbJoined'));
+      if (best > 0 && score === 0) { score = best; const pr = lbSubmit(); score = 0; lbSent = 0; saveGame(); await pr; }
+      openLb();
+    } catch (e) {
+      console.warn(e);
+      btn.disabled = false;
+      err.textContent = e && e.user ? e.message : t('lbSignFail');
+      err.hidden = false;
+    }
+  }
   async function lbJoin() {
     if (!W.addr) { $('lb').hidden = true; loadBundle(); openPicker(); toast(t('connectFirst')); return; }
     const btn = $('lbJoin'), err = $('lbErr');
