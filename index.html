@@ -1908,7 +1908,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   }
   // score where each level starts (×10 scale); after the list, a new level every 16,000
   // music for each world, in WORLDS order
-  const WORLD_MUSIC = ['stratos', 'drift', 'chill', 'lofi', 'lofi', 'chill', 'stratos', 'lofi', 'drift', 'stratos', 'lofi', 'stratos', 'drift', 'drift', 'chill', 'stratos'];
+  const WORLD_MUSIC = ['stratos', 'games', 'chill', 'lofi', 'games', 'chill', 'stratos', 'lofi', 'drift', 'stratos', 'games', 'stratos', 'drift', 'games', 'chill', 'stratos'];
   const LEVELS = [0, 5000, 11000, 18000, 26000, 35000, 45000, 56000, 68000, 81000, 95000, 110000];
   const levelOf = sc => { let l = 0; while (l + 1 < LEVELS.length && sc >= LEVELS[l + 1]) l++; if (sc >= LEVELS[LEVELS.length - 1]) l += Math.floor((sc - LEVELS[LEVELS.length - 1]) / 16000); return l; };
   let pf = 0, shownLevel = -1, shownWorld = -1;
@@ -2027,7 +2027,8 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
     const SPEC = { lofi: { bpm: 78, swing: 0.18, echo: 3 }, drift: { bpm: 96, swing: 0, echo: 3 }, chill: { bpm: 88, swing: 0.12, echo: 3 },
       // a recorded track (a loop of a composition for Blockspace), played from a file
-      stratos: { file: './audio/stratos.mp3', vol: 0.24 } };
+      stratos: { file: './audio/stratos.mp3', vol: 0.24 },
+      games: { file: './audio/games.mp3', vol: 0.3 } };
     let fileSrc = null, gen = 0; const fileBuf = {}, fileLoad = {}, fileBad = {};
     function loadFile(a, url) {
       if (fileBuf[url]) return Promise.resolve(fileBuf[url]);

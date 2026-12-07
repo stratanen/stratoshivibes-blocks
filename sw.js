@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the game on the device after the first online launch.
 // Pages load network-first (players get updates when online), everything falls back to the cache offline.
-const CACHE = 'sv-blocks-v77';
+const CACHE = 'sv-blocks-v78';
 const CORE = [
   './',
   './index.html',
@@ -17,6 +17,7 @@ const CORE = [
   './fonts/commissioner-latin-600-normal.woff2',
   './fonts/commissioner-latin-800-normal.woff2',
   './audio/stratos.mp3',
+  './audio/games.mp3',
   './tiles/bolt.webp',
   './tiles/btc.webp',
   './tiles/chart.webp',
