@@ -1908,7 +1908,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   }
   // score where each level starts (×10 scale); after the list, a new level every 16,000
   // music for each world, in WORLDS order
-  const WORLD_MUSIC = ['stratos', 'games', 'chill', 'lofi', 'games', 'chill', 'stratos', 'lofi', 'drift', 'stratos', 'games', 'stratos', 'drift', 'games', 'chill', 'stratos'];
+  const WORLD_MUSIC = ['stratos', 'games', 'chill', 'lofi', 'games', 'chill', 'stratos', 'lofi', 'cypher', 'stratos', 'games', 'stratos', 'cypher', 'cypher', 'chill', 'stratos'];
   const LEVELS = [0, 5000, 11000, 18000, 26000, 35000, 45000, 56000, 68000, 81000, 95000, 110000];
   const levelOf = sc => { let l = 0; while (l + 1 < LEVELS.length && sc >= LEVELS[l + 1]) l++; if (sc >= LEVELS[LEVELS.length - 1]) l += Math.floor((sc - LEVELS[LEVELS.length - 1]) / 16000); return l; };
   let pf = 0, shownLevel = -1, shownWorld = -1;
@@ -2028,12 +2028,14 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     const SPEC = { lofi: { bpm: 78, swing: 0.18, echo: 3 }, drift: { bpm: 96, swing: 0, echo: 3 }, chill: { bpm: 88, swing: 0.12, echo: 3 },
       // a recorded track (a loop of a composition for Blockspace), played from a file
       stratos: { file: './audio/stratos.mp3', vol: 0.24 },
-      games: { file: './audio/games.mp3', vol: 0.3 } };
+      games: { file: './audio/games.mp3', vol: 0.3 },
+      cypher: { file: './audio/cypher.mp3', vol: 0.17 } };
     let fileSrc = null, gen = 0; const fileBuf = {}, fileLoad = {}, fileBad = {};
     function loadFile(a, url) {
       if (fileBuf[url]) return Promise.resolve(fileBuf[url]);
       return fileLoad[url] || (fileLoad[url] = fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
-        .then(ab => new Promise((ok, no) => a.decodeAudioData(ab, ok, no))).then(b => (fileBuf[url] = b)));
+        .then(ab => new Promise((ok, no) => a.decodeAudioData(ab, ok, no)))
+        .then(b => { for (const k in fileBuf) delete fileBuf[k]; fileBuf[url] = b; delete fileLoad[url]; return b; }, e => { delete fileLoad[url]; throw e; }));
     }
     function startFile(a) {
       const id = cur, g = ++gen;
@@ -2171,9 +2173,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
         clearInterval(timer); timer = null;
         const b = bus; bus = null;
         try { b.out.gain.setTargetAtTime(0.0001, b.a.currentTime, 0.12); setTimeout(() => { try { b.out.disconnect(); } catch (e) {} }, 1200); } catch (e) {}
-      },
-      // load the recorded track quietly in the background, so the switch has no gap
-      preload() { const a = ensureAudio(); if (a) Object.values(SPEC).forEach(o => { if (o.file) loadFile(a, o.file).catch(() => {}); }); }
+      }
     };
   })();
   function applyMusic() {
@@ -2188,7 +2188,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   }));
   applyMusic();
   // browsers allow sound only after a tap: start the music on the first one
-  const unlockMusic = () => { const a = ensureAudio(); if (a && a.state !== 'running') a.resume().then(() => music.start()).catch(() => {}); else music.start(); if (!unlockMusic.p) { unlockMusic.p = 1; setTimeout(() => { try { music.preload(); } catch (e) {} }, 6000); } };
+  const unlockMusic = () => { const a = ensureAudio(); if (a && a.state !== 'running') a.resume().then(() => music.start()).catch(() => {}); else music.start(); };
   addEventListener('pointerdown', unlockMusic, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) music.stop(); else if (actx && actx.state === 'running') music.start(); });
 
