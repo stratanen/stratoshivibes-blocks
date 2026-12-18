@@ -2847,12 +2847,12 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       lines: 'Καθάρισε {n} γραμμές', combo: 'Κάνε combo ×{n}', power: 'Χρησιμοποίησε {n} δύναμη Degen', powers: 'Χρησιμοποίησε {n} δυνάμεις Degen', pieces: 'Ξεκλείδωσε {n} κομμάτια εικόνας', score: 'Φτάσε τους {n} πόντους σε ένα παιχνίδι', perfect: 'Κάνε ένα PERFECT (άδειο ταμπλό)',
       rw: '+{n} κομμάτια', dmFoot: 'Τα κομμάτια μπαίνουν στην εικόνα σου όταν παίζεις. Νέες αποστολές σε {t}.', newIn: 'Νέες αποστολές σε {t}.', dmOk: 'Αποστολή!', allDone: 'Όλες οι αποστολές έγιναν!',
       gotP: '+{n} κομμάτια εικόνας', gotW: 'και η δύναμη {w}', giftTxt: 'Τα δώρα μπαίνουν στο επόμενο παιχνίδι σου.', giftTom: 'Το επόμενο δώρο σε {t}.', bonusIn: 'Δώρο: +{n} κομμάτια στην εικόνα',
-      tmrw: 'Αύριο σε περιμένουν 3 νέες αποστολές, νέο δώρο και νέα ημερήσια πρόκληση, σε {t}.', tmrwDm: 'Σήμερα: {d}/3 αποστολές.' },
+      coll: 'Συλλογή: <b>{k}/{n}</b> εικόνες', tmrw: 'Αύριο σε περιμένουν 3 νέες αποστολές, νέο δώρο και νέα ημερήσια πρόκληση, σε {t}.', tmrwDm: 'Σήμερα: {d}/3 αποστολές.' },
     en: { dm: 'Missions', dmT: 'Daily missions', gift: 'Daily gift', giftDone: 'New tomorrow', adv: 'Christmas calendar', open: 'Open it', claim: 'Great!', play: 'Play', close: 'Close',
       lines: 'Clear {n} lines', combo: 'Make a ×{n} combo', power: 'Use {n} Degen power', powers: 'Use {n} Degen powers', pieces: 'Unlock {n} picture pieces', score: 'Score {n} in one game', perfect: 'Make a PERFECT (empty board)',
       rw: '+{n} pieces', dmFoot: 'Pieces go into your picture when you play. New missions in {t}.', newIn: 'New missions in {t}.', dmOk: 'Mission done!', allDone: 'All missions done!',
       gotP: '+{n} picture pieces', gotW: 'and the {w} power', giftTxt: 'Gifts go into your next game.', giftTom: 'Next gift in {t}.', bonusIn: 'Gift: +{n} pieces in your picture',
-      tmrw: 'Tomorrow: 3 new missions, a new gift and a new daily challenge, in {t}.', tmrwDm: 'Today: {d}/3 missions.' } };
+      coll: 'Collection: <b>{k}/{n}</b> pictures', tmrw: 'Tomorrow: 3 new missions, a new gift and a new daily challenge, in {t}.', tmrwDm: 'Today: {d}/3 missions.' } };
   const dt = (k, o) => { let x = (DT[lang] || DT.en)[k] ?? DT.en[k]; if (o) for (const q in o) x = x.split('{' + q + '}').join(o[q]); return x; };
   const untilMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); const s = Math.max(0, Math.round((d - Date.now()) / 1000)), p = v => String(v).padStart(2, '0'); return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); };
   // pending rewards: picture pieces and Degen powers, handed out while you play the picture
@@ -3643,7 +3643,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     $('doneName').textContent = L(pic);
     $('doneTxt').textContent = PICS.filter(isActive).every(p => done.includes(p.id)) && wasNew ? t('allDone')
       : chDone && wasNew ? t('chapterDone')(L(chapterOf(pic))) : t('doneTxt');
-    { const k = list.filter(p => done.includes(p.id)).length; $('doneProg').innerHTML = t('chProg')(L(chapterOf(pic)), k, list.length); }
+    { const k = list.filter(p => done.includes(p.id)).length, c = collection(); $('doneProg').innerHTML = t('chProg')(L(chapterOf(pic)), k, list.length) + '<br>' + dt('coll', { k: c.got, n: c.of }); }
     { const nx = picById(nextPicId()), show = nx && !done.includes(nx.id) && nx.id !== pic.id; $('doneNext').hidden = !show; if (show) $('doneNextImg').src = nx.src; }
     $('done').hidden = false; tmrwShow('tmrwD'); document.documentElement.classList.remove('newbie'); buzz([30, 50, 30, 50, 60]);
     if (actx) sfx.complete();
