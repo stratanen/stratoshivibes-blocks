@@ -280,6 +280,29 @@ body.hvon .fx{z-index:57;pointer-events:none}
 .hstreak.cold{background:rgba(120,140,255,.1);border-color:rgba(140,160,255,.4);color:#c8d2ff}
 .hbtns{display:flex;flex-direction:column;gap:10px;width:min(100%, 300px)}
 .hrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hdaily{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,340px);margin:2px auto 0}
+.hdaily .btn2{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;padding:9px 8px}
+.hdaily .gi{font-size:17px;line-height:1}
+.giftbtn.ready{border-color:#ffd23a;background:rgba(255,210,58,.12);animation:gpulse 1.6s ease-in-out infinite}
+.dmbtn.ready{border-color:#3fe08a;background:rgba(63,224,138,.1)}
+@keyframes gpulse{50%{box-shadow:0 0 0 4px rgba(255,210,58,.18)}}
+.dmlist{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
+.dmi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.dmi b{font-size:14px}.dmi small{color:var(--dim);font-size:12px;text-align:right;white-space:nowrap}
+.dmi .bar{grid-column:1/3;height:6px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.dmi .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:4px}
+.dmi.ok{border-color:#3fe08a}.dmi.ok .bar i{background:#3fe08a}.dmi.ok small{color:#3fe08a}
+.advgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:100%}
+.advgrid span{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font:700 11px var(--f);color:var(--dim);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.advgrid span.op{background:rgba(63,224,138,.16);color:#3fe08a;border-color:rgba(63,224,138,.4)}
+.advgrid span.now{background:rgba(255,210,58,.18);color:#ffd23a;border-color:#ffd23a}
+.advgrid span.big{font-size:13px}
+.giftbox{font-size:64px;line-height:1;background:none;border:0;cursor:pointer;animation:gwob 1.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(255,79,216,.55))}
+.giftbox.open{animation:gopen .6s ease-out forwards}
+@keyframes gwob{25%{transform:rotate(-8deg) scale(1.04)}75%{transform:rotate(8deg) scale(1.04)}}
+@keyframes gopen{to{transform:scale(1.6);opacity:0}}
+.tmrw{font-size:12.5px!important;color:#9fd8ff!important;line-height:1.45}
+.tmrw:empty{display:none}
 .btn2{font:600 14px var(--f);color:var(--text);padding:11px 12px;border-radius:12px;border:1px solid color-mix(in srgb, var(--cyan) 40%, transparent);background:rgba(34,228,255,.07);cursor:pointer}
 .btn2:focus-visible,.gitem:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .help svg{width:16px;height:16px;display:block;margin:auto}
@@ -549,6 +572,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
   <button class="hpic live" id="hpic" type="button" data-i18n-aria="peekAria"><div class="kbw"><canvas id="hc"></canvas><canvas class="lfx"></canvas></div><span class="hlabel" id="hlabel"></span></button>
   <div class="hbest"><span data-i18n="best"></span> <b id="hbest">0</b><span class="hstreak" id="hstreak" hidden></span></div>
   <button class="hnew" id="hnew" type="button" hidden></button>
+  <div class="hdaily"><button class="btn2 giftbtn" id="giftBtn" type="button"><span class="gi" aria-hidden="true">🎁</span><span id="giftLab"></span></button><button class="btn2 dmbtn" id="dmBtn" type="button"><span class="gi" aria-hidden="true">🎯</span><span id="dmLab"></span></button></div>
   <div class="hbtns">
     <button class="btn" id="play" type="button"></button>
     <button class="btn2 dailybtn" id="dailyBtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><span data-i18n="daily"></span><small id="dailySub"></small></span></button>
@@ -611,6 +635,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     <p class="fine" id="overRank" hidden></p>
     <p id="overTxt"></p>
     <div class="chancebox" id="chanceBox"></div>
+    <p class="tmrw" id="tmrwO"></p>
     <button class="btn" id="again" type="button" data-i18n="newGame"></button>
     <button class="btn2 sharebtn" id="shareOver" type="button" data-i18n="share"></button>
     <button class="btn2" id="overHome" type="button" data-i18n="homeAria" hidden></button>
@@ -623,11 +648,30 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     <div class="live dlive" id="dlive"><div class="kbw"><canvas id="dc"></canvas><canvas class="lfx"></canvas></div></div>
     <p><b id="doneName"></b><br><span id="doneTxt"></span><br><span class="dprog" id="doneProg"></span></p>
     <div class="dnext" id="doneNext" hidden><img id="doneNextImg" alt=""><span data-i18n="nextUp"></span></div>
+    <p class="tmrw" id="tmrwD"></p>
     <button class="btn" id="next" type="button" data-i18n="nextPic"></button>
     <button class="btn2 sharebtn" id="shareDone" type="button" data-i18n="share"></button>
   </div>
 </div>
 
+<div class="ov" id="dmOv" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="dmT">
+    <h2 id="dmT"></h2>
+    <div class="dmlist" id="dmList"></div>
+    <p class="fine" id="dmFoot"></p>
+    <button class="btn" id="dmGo" type="button"></button>
+    <button class="btn2" id="dmClose" type="button"></button>
+  </div>
+</div>
+<div class="ov" id="giftOv" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="gfT">
+    <h2 id="gfT"></h2>
+    <div class="advgrid" id="advGrid"></div>
+    <button class="giftbox" id="giftBox" type="button"><span aria-hidden="true">🎁</span></button>
+    <p id="gfTxt"></p>
+    <button class="btn" id="gfGo" type="button"></button>
+  </div>
+</div>
 <div class="ov" id="halv" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="hvT">
     <h2 id="hvT">HALVING!</h2>
@@ -2196,7 +2240,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
 
   /* ---------- placing ---------- */
   function placeSpecial(i, r, c) {
-    const p = tray[i]; tray[i] = null;
+    const p = tray[i]; tray[i] = null; dmTick('power', 1);
     const area = spArea(p.sp, r, c).filter(j => board[j] >= 0);
     const kinds = area.map(j => board[j]);
     area.forEach(j => board[j] = -1);
@@ -2210,6 +2254,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     if (area.length) floatPoints(fxCells, score - before);
     if (p.sp === 'bear' || p.sp === 'bull') { sfx.boom(); buzz([40, 30, 60]); } else { sfx.zap(); buzz([15, 20, 15, 20, 30]); }
     { const g = pStreakTick(); if (g && !tray.some(x => x && x.sp)) { const e = tray.indexOf(null); if (e >= 0) tray[e] = makeSpecial(g); } }
+    dmTick('score', score, true); bonusApply();
     if (tray.every(x => !x)) refill();
     renderBoard();
     area.forEach((j, n) => { const d = cells[j]; d.className = 'cell blk k' + kinds[n] + ' pop'; d.style.animationDelay = Math.min(n * 18, 240) + 'ms'; });
@@ -2238,6 +2283,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       if (perfect) score += 3000;
       const got = mode === 'main' ? revealAdd(revealBoost(lines * 2 + (lines > 1 ? lines - 1 : 0) + (combo > 1 ? 1 : 0) + (perfect ? 4 : 0))) : 0;
       if (tut === 1) setTimeout(tutStep2, 700);
+      dmTick('lines', lines); dmTick('combo', combo, true); if (got) dmTick('pieces', got); if (perfect) dmTick('perfect', 1);
       const sub = [combo > 1 ? 'Combo ×' + combo : '', got ? t('pieces')(got) : ''].filter(Boolean).join(' · ');
       if (perfect) { toast('PERFECT!', t('perfectSub')(fmt(3000)), 'perfect'); pf++; fireworks(7); setTimeout(() => sfx.complete(), 150); }
       else toast(t('praise')(Math.max(lines, combo >= 4 ? 3 : 1)), sub, 'l' + Math.min(4, Math.max(lines, combo >= 4 ? 3 : 1)));
@@ -2257,6 +2303,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       sfx.place(); buzz(8);
     }
     { const g = pStreakTick(); if (g && !tray.some(x => x && x.sp)) { const e = tray.indexOf(null); if (e >= 0) tray[e] = makeSpecial(g); } }
+    dmTick('score', score, true); bonusApply();
     if (tray.every(x => !x)) refill();
     renderBoard();
     idx.forEach((j, n) => {
@@ -2292,6 +2339,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       $('again').textContent = t('contPic');
     } else $('overTxt').innerHTML = t('overTxt')(fmt(best), rev.count + '/' + RTT());
     renderChanceBox();
+    tmrwShow('tmrwO');
     $('overRank').hidden = true;
     lbSubmit();
     $('over').hidden = false;
@@ -2649,6 +2697,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     $('hlabel').textContent = pl.ch + ' ' + pl.k + '/' + pl.of + ' · ' + rev.count + '/' + RTT();
     $('play').textContent = inProgress() ? t('cont') : t('play');
     $('newFromHome').hidden = !inProgress();
+    try { dmRender(); giftRender(); } catch (e) {}
     const c = collection(); $('galCount').textContent = c.got + '/' + c.of;
     homeNew();
   }
@@ -2692,6 +2741,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
     $('home').hidden = true; $('game').hidden = false; liveStop('h'); ambGo();
     try { history.pushState({ s: 'game' }, ''); } catch (e) {}
     renderBoard(); renderTray(); renderStats(); kick();
+    setTimeout(() => { bonusApply(); renderTray(); }, 400);
     setTimeout(checkOver, 300);
   }
   $('play').addEventListener('click', () => { setMode('main'); showGame(); if (tutDue()) tutStart(); });
@@ -2790,6 +2840,97 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
         if (soon) b.classList.add('soon');
       }
       g.appendChild(b);
+  }
+  /* ---------- daily missions, daily gift (Christmas calendar 1 Dec - 6 Jan) and "tomorrow" ---------- */
+  const DT = {
+    el: { dm: 'Αποστολές', dmT: 'Αποστολές ημέρας', gift: 'Δώρο ημέρας', giftDone: 'Αύριο νέο', adv: 'Χριστουγεννιάτικο ημερολόγιο', open: 'Άνοιξέ το', claim: 'Τέλεια!', play: 'Παίξε', close: 'Κλείσιμο',
+      lines: 'Καθάρισε {n} γραμμές', combo: 'Κάνε combo ×{n}', power: 'Χρησιμοποίησε {n} δύναμη Degen', powers: 'Χρησιμοποίησε {n} δυνάμεις Degen', pieces: 'Ξεκλείδωσε {n} κομμάτια εικόνας', score: 'Φτάσε τους {n} πόντους σε ένα παιχνίδι', perfect: 'Κάνε ένα PERFECT (άδειο ταμπλό)',
+      rw: '+{n} κομμάτια', dmFoot: 'Τα κομμάτια μπαίνουν στην εικόνα σου όταν παίζεις. Νέες αποστολές σε {t}.', newIn: 'Νέες αποστολές σε {t}.', dmOk: 'Αποστολή!', allDone: 'Όλες οι αποστολές έγιναν!',
+      gotP: '+{n} κομμάτια εικόνας', gotW: 'και η δύναμη {w}', giftTxt: 'Τα δώρα μπαίνουν στο επόμενο παιχνίδι σου.', giftTom: 'Το επόμενο δώρο σε {t}.', bonusIn: 'Δώρο: +{n} κομμάτια στην εικόνα',
+      tmrw: 'Αύριο σε περιμένουν 3 νέες αποστολές, νέο δώρο και νέα ημερήσια πρόκληση, σε {t}.', tmrwDm: 'Σήμερα: {d}/3 αποστολές.' },
+    en: { dm: 'Missions', dmT: 'Daily missions', gift: 'Daily gift', giftDone: 'New tomorrow', adv: 'Christmas calendar', open: 'Open it', claim: 'Great!', play: 'Play', close: 'Close',
+      lines: 'Clear {n} lines', combo: 'Make a ×{n} combo', power: 'Use {n} Degen power', powers: 'Use {n} Degen powers', pieces: 'Unlock {n} picture pieces', score: 'Score {n} in one game', perfect: 'Make a PERFECT (empty board)',
+      rw: '+{n} pieces', dmFoot: 'Pieces go into your picture when you play. New missions in {t}.', newIn: 'New missions in {t}.', dmOk: 'Mission done!', allDone: 'All missions done!',
+      gotP: '+{n} picture pieces', gotW: 'and the {w} power', giftTxt: 'Gifts go into your next game.', giftTom: 'Next gift in {t}.', bonusIn: 'Gift: +{n} pieces in your picture',
+      tmrw: 'Tomorrow: 3 new missions, a new gift and a new daily challenge, in {t}.', tmrwDm: 'Today: {d}/3 missions.' } };
+  const dt = (k, o) => { let x = (DT[lang] || DT.en)[k] ?? DT.en[k]; if (o) for (const q in o) x = x.split('{' + q + '}').join(o[q]); return x; };
+  const untilMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); const s = Math.max(0, Math.round((d - Date.now()) / 1000)), p = v => String(v).padStart(2, '0'); return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); };
+  // pending rewards: picture pieces and Degen powers, handed out while you play the picture
+  let bonus = readJSON('svb_bonus') || { p: 0, pw: [] };
+  const saveBonus = () => store.set('svb_bonus', JSON.stringify(bonus));
+  function bonusApply() {
+    if (mode !== 'main' || $('game').hidden) return;
+    if (bonus.p > 0 && rev.count < RTT()) { const n = bonus.p; bonus.p = 0; saveBonus(); setTimeout(() => { const g = revealAdd(n); renderStats(); if (g) { toast(dt('bonusIn', { n: g }), '', 'l3'); sfx.reveal(g); } }, 500); }
+    if (bonus.pw.length && !tray.some(x => x && x.sp)) { const e = tray.indexOf(null); if (e >= 0) { const w = bonus.pw.shift(); saveBonus(); tray[e] = makeSpecial(w); setTimeout(() => { toast(t('pwGot')(t('pw')[w][0].replace('!', '')), t('pw')[w][1], 'l3'); sfx.earn(); }, 700); } }
+  }
+  // missions: three a day, the same for everyone that day, easy / medium / hard
+  const DM_POOL = { lines: [10, 18, 28], combo: [3, 4, 5], power: [1, 2, 3], pieces: [8, 14, 20], score: [3000, 6000, 10000], perfect: [1, 1, 1] }, DM_PAY = [8, 12, 16];
+  function dmToday() {
+    const day = localDay(); let D = readJSON('svb_dm');
+    if (!D || D.day !== day || !Array.isArray(D.list)) {
+      let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const r = () => (h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0) / 4294967296;
+      const kinds = Object.keys(DM_POOL).filter(k => k !== 'perfect' || r() < .35), pick = [];
+      while (pick.length < 3) { const k = kinds[Math.floor(r() * kinds.length)]; if (!pick.includes(k)) pick.push(k); }
+      D = { day, list: pick.map((k, i) => ({ k, n: DM_POOL[k][i], v: 0, ok: false })) }; store.set('svb_dm', JSON.stringify(D));
+    }
+    return D;
+  }
+  let DMS = dmToday();
+  function dmLabel(m) { const n = m.k === 'score' ? fmt(m.n) : m.n; return dt(m.k === 'power' && m.n > 1 ? 'powers' : m.k, { n }); }
+  function dmTick(kind, val, isMax) {
+    if (DMS.day !== localDay()) DMS = dmToday();
+    let ch = false;
+    DMS.list.forEach((m, i) => { if (m.ok || m.k !== kind) return; const nv = isMax ? Math.max(m.v, val) : m.v + val; if (nv === m.v) return; m.v = Math.min(nv, m.n); ch = true;
+      if (m.v >= m.n) { m.ok = true; bonus.p += DM_PAY[i]; saveBonus(); setTimeout(() => { toast(dt('dmOk') + ' ' + dt('rw', { n: DM_PAY[i] }), dmLabel(m), 'l3'); sfx.earn(); if (DMS.list.every(x => x.ok)) fireworks(5); bonusApply(); }, 1200); } });
+    if (ch) store.set('svb_dm', JSON.stringify(DMS));
+  }
+  function dmRender() {
+    DMS = dmToday(); const d = DMS.list.filter(m => m.ok).length;
+    $('dmLab').textContent = dt('dm') + ' ' + d + '/3'; $('dmBtn').classList.toggle('ready', d === 3);
+    $('dmT').textContent = dt('dmT');
+    $('dmList').innerHTML = DMS.list.map((m, i) => '<div class="dmi' + (m.ok ? ' ok' : '') + '"><b>' + escH(dmLabel(m)) + '</b><small>' + (m.ok ? '✓ ' : '') + dt('rw', { n: DM_PAY[i] }) + '</small><span class="bar"><i style="width:' + Math.round(100 * m.v / m.n) + '%"></i></span></div>').join('');
+    $('dmFoot').textContent = d === 3 ? dt('allDone') + ' ' + dt('newIn', { t: untilMidnight() }) : dt('dmFoot', { t: untilMidnight() });
+    $('dmGo').textContent = dt('play'); $('dmClose').textContent = dt('close');
+  }
+  $('dmBtn').addEventListener('click', () => { dmRender(); $('dmOv').hidden = false; });
+  $('dmClose').addEventListener('click', () => { $('dmOv').hidden = true; });
+  $('dmGo').addEventListener('click', () => { $('dmOv').hidden = true; setMode('main'); showGame(); });
+  // daily gift: an advent calendar from 1 December to 6 January, then a gift that grows with the play streak
+  const advIdx = () => { const d = new Date(), y = d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(), st = new Date(y, 11, 1); const i = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - st) / 864e5); return i >= 0 && i < 37 ? i : -1; };
+  const ADV_BIG = [23, 24, 30, 31, 36], PWL = ['bull', 'whale', 'bear', 'rugpuller', 'crab', 'diamond'];
+  function giftFor(i) {
+    if (i >= 0) return ADV_BIG.includes(i) ? { p: 20, w: 'diamond' } : { p: 6 + (i % 4) * 2, w: i % 3 === 2 ? PWL[i % 6] : null };
+    const n = Math.max(1, pStreakNow() || 1); return { p: 5 + Math.min(n, 7) * 2, w: n % 3 === 0 ? PWL[n % 6] : null };
+  }
+  let GF = readJSON('svb_giftd') || { last: '', adv: [] };
+  const giftReady = () => GF.last !== localDay();
+  function giftRender() {
+    const i = advIdx(), ready = giftReady();
+    $('giftLab').textContent = ready ? dt('gift') : dt('giftDone'); $('giftBtn').classList.toggle('ready', ready);
+    $('gfT').textContent = i >= 0 ? dt('adv') : dt('gift');
+    const g = $('advGrid'); g.hidden = i < 0;
+    if (i >= 0) g.innerHTML = Array.from({ length: 37 }, (_, k) => { const d = new Date(2000, 11, 1 + k), op = GF.adv.includes(k), big = ADV_BIG.includes(k); return '<span class="' + (op ? 'op' : '') + (k === i && ready ? ' now' : '') + (big ? ' big' : '') + '">' + (op ? '✓' : big ? '★' : d.getDate()) + '</span>'; }).join('');
+    const bx = $('giftBox'); bx.hidden = !ready; bx.classList.remove('open');
+    $('gfTxt').textContent = ready ? dt('giftTxt') : dt('giftTom', { t: untilMidnight() });
+    $('gfGo').textContent = ready ? dt('open') : dt('close');
+  }
+  function giftOpen() {
+    if (!giftReady()) { $('giftOv').hidden = true; return; }
+    const i = advIdx(), g = giftFor(i);
+    GF.last = localDay(); if (i >= 0 && !GF.adv.includes(i)) GF.adv.push(i); store.set('svb_giftd', JSON.stringify(GF));
+    bonus.p += g.p; if (g.w) bonus.pw.push(g.w); saveBonus();
+    $('giftBox').classList.add('open'); sfx.earn(); fireworks(4);
+    setTimeout(() => { giftRender(); $('gfTxt').textContent = dt('gotP', { n: g.p }) + (g.w ? ' ' + dt('gotW', { w: t('pw')[g.w][0].replace('!', '') }) : '') + '. ' + dt('giftTxt'); $('gfGo').textContent = dt('claim'); $('giftBox').hidden = true; }, 600);
+  }
+  $('giftBtn').addEventListener('click', () => { giftRender(); $('giftOv').hidden = false; });
+  $('giftBox').addEventListener('click', giftOpen);
+  $('gfGo').addEventListener('click', () => { if (giftReady()) giftOpen(); else { $('giftOv').hidden = true; renderHome(); } });
+  // "tomorrow" line on the game-over and picture-done screens, with a live countdown
+  let tmrwT = 0;
+  function tmrwShow(id) {
+    clearInterval(tmrwT); const el = $(id), upd = () => { const d = dmToday().list.filter(m => m.ok).length; el.textContent = dt('tmrwDm', { d }) + ' ' + dt('tmrw', { t: untilMidnight() }); if (el.offsetParent === null) clearInterval(tmrwT); };
+    upd(); tmrwT = setInterval(upd, 1000);
   }
   $('galleryBtn').addEventListener('click', openGallery);
   $('hnew').addEventListener('click', openGallery);
@@ -3504,7 +3645,7 @@ html.xmas .board::before{content:"";position:absolute;left:10px;right:10px;top:-
       : chDone && wasNew ? t('chapterDone')(L(chapterOf(pic))) : t('doneTxt');
     { const k = list.filter(p => done.includes(p.id)).length; $('doneProg').innerHTML = t('chProg')(L(chapterOf(pic)), k, list.length); }
     { const nx = picById(nextPicId()), show = nx && !done.includes(nx.id) && nx.id !== pic.id; $('doneNext').hidden = !show; if (show) $('doneNextImg').src = nx.src; }
-    $('done').hidden = false; document.documentElement.classList.remove('newbie'); buzz([30, 50, 30, 50, 60]);
+    $('done').hidden = false; tmrwShow('tmrwD'); document.documentElement.classList.remove('newbie'); buzz([30, 50, 30, 50, 60]);
     if (actx) sfx.complete();
     requestAnimationFrame(() => drawReveal($('dc'), true));
     liveStop('d'); setTimeout(() => { if (!$('done').hidden) liveStart('d', $('dlive'), pic.id, 1.3); }, 1300);
