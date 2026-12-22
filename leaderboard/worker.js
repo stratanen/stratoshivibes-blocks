@@ -72,7 +72,7 @@ async function ensureSeekerTable(env){
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS seekers (addr TEXT PRIMARY KEY, mint TEXT NOT NULL, at INTEGER NOT NULL)').run();
   seekerTableReady = true;
 }
-// Wallet-free players (Play edition): a nickname + a random guest id "g_<32 hex>" instead of a wallet address.
+// Wallet-free players (Blockspace Play edition, and Rollway everywhere): a nickname + a random guest id "g_<32 hex>" instead of a wallet address.
 // Table is created on first use. Guest scores can be faked, so they are for fun only (no prizes should depend on them).
 let nickTableReady = false;
 async function ensureNickTable(env){
@@ -218,16 +218,23 @@ export default {
       }
 
       if (url.pathname === '/guest' && req.method === 'POST') {
-        const { name, token } = await req.json();
+        const { name, token, game, remove } = await req.json();
+        await ensureNickTable(env);
+        const now = Date.now(), br = game === 'bullrun';
+        await env.DB.prepare("UPDATE nicknames SET ip = NULL WHERE ip IS NOT NULL AND at < ?").bind(now - 864e5).run();   // the address is only needed for the daily limit below
+        if (remove) {   // the player deletes the nickname and every result sent with it
+          const s0 = await env.DB.prepare('SELECT addr FROM sessions WHERE token = ?').bind(String(token || '')).first();
+          if (!s0 || !validGuest(s0.addr)) return json({ error: 'unknown player' }, 401);
+          for (const table of ['scores', 'nicknames', 'sessions']) await env.DB.prepare('DELETE FROM ' + table + ' WHERE addr = ?').bind(s0.addr).run();
+          return json({ ok: true });
+        }
         const clean = cleanName(name);
         if (!clean) return json({ error: 'bad name' }, 400);
-        await ensureNickTable(env);
-        const lname = clean.toLowerCase();
-        const now = Date.now();
+        const lname = (br ? 'br|' : '') + clean.toLowerCase();   // each game has its own set of names
         let addr = null;
         if (typeof token === 'string' && token) {   // rename of an existing guest
           const s0 = await env.DB.prepare('SELECT addr, exp FROM sessions WHERE token = ?').bind(token).first();
-          if (s0 && s0.exp > now && validGuest(s0.addr)) addr = s0.addr;
+          if (s0 && validGuest(s0.addr)) addr = s0.addr;   // a guest's token is the only key to the name, so it does not expire
         }
         const taken = await env.DB.prepare('SELECT addr FROM nicknames WHERE lname = ?').bind(lname).first();
         if (taken && taken.addr !== addr) return json({ error: 'name taken' }, 409);
@@ -237,7 +244,7 @@ export default {
         }
         const ip = req.headers.get('CF-Connecting-IP') || '';
         const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM nicknames WHERE ip = ? AND at > ?').bind(ip, now - 864e5).first();
-        if (ip && recent && recent.n >= 5) return json({ error: 'too many' }, 429);
+        if (ip && recent && recent.n >= 20) return json({ error: 'too many' }, 429);
         addr = 'g_' + randHex(16);
         await env.DB.prepare('INSERT INTO nicknames (addr, name, lname, ip, at) VALUES (?, ?, ?, ?, ?)').bind(addr, clean, lname, ip, now).run();
         const tk = randHex(32);
@@ -248,7 +255,7 @@ export default {
       if (url.pathname === '/score' && req.method === 'POST') {
         const { token, score, mode, game, board, value } = await req.json();
         const s = await env.DB.prepare('SELECT addr, exp, last FROM sessions WHERE token = ?').bind(String(token || '')).first();
-        if (!s || s.exp < Date.now()) return json({ error: 'please sign in again' }, 401);
+        if (!s || (s.exp < Date.now() && !validGuest(s.addr))) return json({ error: 'please sign in again' }, 401);
         if (game === 'bullrun') {
           const stored = bullrunCheck(board, value);
           if (stored === null) return json({ error: 'result not accepted' }, 400);
@@ -285,10 +292,11 @@ export default {
         if (bullrunCheck(board, board === 'endless' || board === 'chase' ? 1 : 10 * 60e3) === null) return json({ error: 'unknown board' }, 400);
         const period = brPeriod(board, board.startsWith('d:') || url.searchParams.get('scope') === 'all' ? 'all' : isoWeek(Date.now()));
         await ensureSeekerTable(env);
-        const top = await env.DB.prepare('SELECT s.addr, s.best, k.addr AS sk FROM scores s LEFT JOIN seekers k ON k.addr = s.addr WHERE s.period = ? ORDER BY s.best DESC, s.at ASC LIMIT 20').bind(period).all();
-        const out = { board, top: (top.results || []).map(r => ({ addr: r.addr, value: Math.abs(r.best), seeker: !!r.sk })) };
+        await ensureNickTable(env);
+        const top = await env.DB.prepare('SELECT s.addr, s.best, k.addr AS sk, n.name AS nm FROM scores s LEFT JOIN seekers k ON k.addr = s.addr LEFT JOIN nicknames n ON n.addr = s.addr WHERE s.period = ? ORDER BY s.best DESC, s.at ASC LIMIT 20').bind(period).all();
+        const out = { board, top: (top.results || []).map(r => ({ addr: r.addr, value: Math.abs(r.best), seeker: !!r.sk, ...(r.nm ? { name: r.nm } : {}) })) };
         const addr = url.searchParams.get('addr');
-        if (validAddr(addr || '')) { const st = await standing(env, addr, period); out.me = st.me ? { value: Math.abs(st.me.best), rank: st.me.rank } : null; }
+        if (validAddr(addr || '') || validGuest(addr || '')) { const st = await standing(env, addr, period); out.me = st.me ? { value: Math.abs(st.me.best), rank: st.me.rank } : null; }
         return json(out);
       }
 
